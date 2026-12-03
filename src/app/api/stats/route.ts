@@ -14,7 +14,8 @@ export async function GET() {
     const formattedMessages = recentMessages.map((msg: any) => ({
       id: msg._id.toString(),
       text: msg.text,
-      time: new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      // 明確指定台灣時區與語系：Vercel 伺服器預設是 UTC + 英文，不指定會慢 8 小時
+      time: new Date(msg.createdAt).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Taipei' }),
     }));
 
     const popularRaw = await Vote.aggregate([{ $group: { _id: '$popularVote', count: { $sum: 1 } } }, { $sort: { count: -1 } }]);

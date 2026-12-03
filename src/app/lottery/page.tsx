@@ -192,7 +192,7 @@ export default function LotteryPage() {
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-black text-white relative select-none flex flex-col justify-between p-8">
+    <div className="h-dvh md:h-screen w-screen overflow-hidden bg-black text-white relative select-none flex flex-col justify-between p-4 md:p-8">
       
       <Background direction="diagonal" />
 
@@ -202,16 +202,16 @@ export default function LotteryPage() {
         <AdminMenu />
 
         {/* 右上角按鈕 (歷史紀錄與獎項設定) */}
-        <div className="flex items-center gap-3" style={{ marginLeft: '85%' , marginTop: '1rem'}}>
+        <div className="flex items-center gap-2 md:gap-3 ml-auto md:ml-[85%] mt-4">
           <button 
             onClick={() => setShowHistory(true)}
-            className="text-md border border-white/20 px-3 py-1.5 rounded hover:border-brand hover:text-brand transition-colors"
+            className="text-sm md:text-base border border-white/20 px-2 md:px-3 py-1.5 rounded whitespace-nowrap hover:border-brand hover:text-brand transition-colors"
           >
             中獎紀錄 ({history.length})
           </button>
           <button 
             onClick={() => setShowSettings(true)}
-            className="text-md border border-white/20 px-3 py-1.5 rounded hover:border-brand hover:text-brand transition-colors"
+            className="text-sm md:text-base border border-white/20 px-2 md:px-3 py-1.5 rounded whitespace-nowrap hover:border-brand hover:text-brand transition-colors"
           >
             獎項設定
           </button>
@@ -220,7 +220,7 @@ export default function LotteryPage() {
       </header>
 
       {/* ==================== 中間：3D 幾何球體與中獎顯示區 ==================== */}
-      <div className="flex-1 flex flex-col items-center justify-center relative my-2" style={{ marginTop: '-2rem'}}>
+      <div className="flex-1 flex flex-col items-center justify-center relative my-2 md:-mt-8">
         
         {/* 修正 Bug：無論有無中獎者，Canvas 容器始終在 DOM 中渲染，僅透過透明度與隱藏切換，避免 WebGL Context 遺失 */}
         <div className="relative flex items-center justify-center">
@@ -228,7 +228,7 @@ export default function LotteryPage() {
             ref={canvasRef} 
             width={300} 
             height={300} 
-            className={`drop-shadow-[0_0_20px_rgba(185,234,78,0.2)] transition-opacity duration-300 ${
+            className={`w-[240px] h-[240px] md:w-[300px] md:h-[300px] drop-shadow-[0_0_20px_rgba(185,234,78,0.2)] transition-opacity duration-300 ${
               currentWinner ? 'absolute opacity-0 pointer-events-none' : 'opacity-100'
             }`}
           />
@@ -237,20 +237,20 @@ export default function LotteryPage() {
           {currentWinner && (
             <div className="flex flex-col items-center animate-fadeIn z-10">
               <p className="text-brand text-sm tracking-[0.3em] uppercase mb-2">🎉 恭喜中獎 🎉</p>
-              <div className="border-2 border-brand p-8 rounded-2xl bg-[#111]/90 shadow-[0_0_30px_rgba(185,234,78,0.4)] text-center min-w-[320px]">
-                <h2 className="text-4xl font-bold text-white mb-2">{currentWinner.name}</h2>
-                <p className="text-xl font-mono text-brand tracking-widest">{currentWinner.phone}</p>
+              <div className="border-2 border-brand p-6 md:p-8 rounded-2xl bg-[#111]/90 shadow-[0_0_30px_rgba(185,234,78,0.4)] text-center min-w-[260px] md:min-w-[320px]">
+                <h2 className="text-3xl md:text-4xl font-bold text-white mb-2">{currentWinner.name}</h2>
+                <p className="text-lg md:text-xl font-mono text-brand tracking-widest">{currentWinner.phone}</p>
               </div>
             </div>
           )}
         </div>
 
         {/* 當前獎品顯示 */}
-        <div className="text-center mt-6">
-          <h2 className="text-2xl md:text-3xl font-bold tracking-wider">
+        <div className="text-center mt-6 px-2">
+          <h2 className="text-xl md:text-3xl font-bold tracking-wider">
             <span className="text-brand mr-3">{currentPrize.name}</span>
             <span>{currentPrize.title}</span>
-            <span className="text-xs text-white/50 ml-3 font-mono">
+            <span className="block md:inline text-xs text-white/50 mt-1 md:mt-0 md:ml-3 font-mono">
               (剩餘 {currentPrize.remainingCount} / {currentPrize.totalCount} 名)
             </span>
           </h2>
@@ -259,10 +259,10 @@ export default function LotteryPage() {
       </div>
 
       {/* ==================== 下方：獎項切換與控制面板 ==================== */}
-      <div className="flex flex-col items-center gap-10 z-20 pb-10" >
+      <div className="flex flex-col items-center gap-5 md:gap-10 z-20 pb-2 md:pb-10" >
         
         {/* 獎項選擇分頁按鈕 */}
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className="flex flex-wrap justify-center gap-2 md:gap-3">
           {prizes.map((prize) => (
             <button
               key={prize.id}
@@ -271,7 +271,7 @@ export default function LotteryPage() {
                 setCurrentWinner(null); // 切換獎項時清空上一筆得主
                 setIsSpinning(false);
               }}
-              className={`px-5 py-2 text-sm font-medium rounded border transition-all ${
+              className={`px-3 md:px-5 py-2 text-sm font-medium rounded border transition-all ${
                 selectedPrizeId === prize.id
                   ? 'border-brand bg-brand text-black font-bold shadow-[0_0_10px_rgba(185,234,78,0.4)]'
                   : 'border-white/20 bg-black text-white hover:border-white/50'
@@ -286,7 +286,7 @@ export default function LotteryPage() {
         <button
           onClick={handleToggleLottery}
           disabled={currentPrize.remainingCount <= 0 && !isSpinning}
-          className={`w-full max-w-md py-4 text-lg font-bold tracking-widest rounded transition-all shadow-lg ${
+          className={`w-full max-w-md py-3.5 md:py-4 text-lg font-bold tracking-widest rounded transition-all shadow-lg ${
             currentPrize.remainingCount <= 0 && !isSpinning
               ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
               : isSpinning 
@@ -302,7 +302,7 @@ export default function LotteryPage() {
       {/* ==================== 獎項設定彈跳視窗 ==================== */}
       {showSettings && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#151515] border border-white/20 rounded-2xl p-6 w-full max-w-lg shadow-2xl">
+          <div className="bg-[#151515] border border-white/20 rounded-2xl p-4 md:p-6 w-full max-w-lg shadow-2xl">
             <div className="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
               <h3 className="text-xl font-bold text-brand">獎項與數量設定</h3>
               <button onClick={() => setShowSettings(false)} className="text-white/60 hover:text-white text-xl">✕</button>
@@ -310,7 +310,7 @@ export default function LotteryPage() {
 
             <div className="flex flex-col gap-4 max-h-[60vh] overflow-y-auto pr-2">
               {prizes.map((prize, idx) => (
-                <div key={prize.id} className="flex items-center gap-3 bg-black p-3 rounded-lg border border-white/10">
+                <div key={prize.id} className="flex flex-wrap items-center gap-3 bg-black p-3 rounded-lg border border-white/10">
                   <span className="text-sm font-bold text-brand w-16">{prize.name}</span>
                   <input 
                     type="text" 
@@ -321,7 +321,7 @@ export default function LotteryPage() {
                       setPrizes(updated);
                     }}
                     placeholder="獎品名稱"
-                    className="flex-1 bg-transparent border-b border-white/30 px-2 py-1 text-sm text-white focus:outline-none focus:border-brand"
+                    className="flex-1 min-w-[140px] bg-transparent border-b border-white/30 px-2 py-1 text-sm text-white focus:outline-none focus:border-brand"
                   />
                   <div className="flex items-center gap-1">
                     <span className="text-xs text-white/50">總名額:</span>
@@ -358,7 +358,7 @@ export default function LotteryPage() {
       {/* ==================== 中獎歷史紀錄彈跳視窗 ==================== */}
       {showHistory && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#151515] border border-white/20 rounded-2xl p-6 w-full max-w-xl shadow-2xl">
+          <div className="bg-[#151515] border border-white/20 rounded-2xl p-4 md:p-6 w-full max-w-xl shadow-2xl">
             <div className="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
               <h3 className="text-xl font-bold text-brand">中獎歷史紀錄 ({history.length})</h3>
               <button onClick={() => setShowHistory(false)} className="text-white/60 hover:text-white text-xl">✕</button>
@@ -369,12 +369,12 @@ export default function LotteryPage() {
                 <p className="text-center text-white/40 py-8">目前尚無中獎紀錄</p>
               ) : (
                 history.map((item, idx) => (
-                  <div key={idx} className="flex items-center justify-between bg-black p-3.5 rounded-lg border border-white/10">
+                  <div key={idx} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 sm:gap-0 bg-black p-3.5 rounded-lg border border-white/10">
                     <div>
                       <span className="text-xs text-brand font-mono mr-2">[{item.time}]</span>
                       <span className="text-sm font-bold text-white">{item.prizeName} - {item.prizeTitle}</span>
                     </div>
-                    <div className="text-right">
+                    <div className="sm:text-right">
                       <span className="text-sm font-bold text-brand mr-3">{item.name}</span>
                       <span className="text-xs font-mono text-white/60">{item.phone}</span>
                     </div>

@@ -6,6 +6,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useRouter } from 'next/navigation';
 import AdminMenu from '@/components/AdminMenu';
 import { useTransition } from '@/context/TransitionContext';
+import { isMobileViewport } from '@/lib/viewport';
 
 interface Message {
   id: string;
@@ -46,6 +47,8 @@ export default function IdleHomePage() {
     const interval = setInterval(fetchStats, 10000);
 
     const checkAndRotate = () => {
+      // 手機瀏覽時不自動跳頁，避免看到一半被切走
+      if (isMobileViewport()) return;
       const autoRotateSetting = localStorage.getItem('auto_rotate');
       if (autoRotateSetting === 'false') {
         return;
@@ -62,14 +65,14 @@ export default function IdleHomePage() {
   }, [navigate]);
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-black text-white flex justify-between p-6 md:p-12 select-none relative box-border">
+    <div className="min-h-dvh md:h-screen w-screen overflow-x-hidden md:overflow-hidden bg-black text-white flex flex-col md:flex-row justify-between gap-8 md:gap-0 p-6 md:p-12 select-none relative box-border">
       <AdminMenu />
 
-      <div className="flex-1 flex flex-col justify-between pr-4 md:pr-12 pt-8 z-10">
+      <div className="md:flex-1 flex flex-col justify-between gap-10 md:gap-0 md:pr-12 pt-8 z-10">
         <div>
 
 
-          <div className="w-[352px] md:w-[528px] h-auto my-1">
+          <div className="w-full max-w-[352px] md:w-[528px] md:max-w-none h-auto my-1">
             <Image 
               src="/04_LOGO.png"
               alt="技續 LOGO"
@@ -80,7 +83,7 @@ export default function IdleHomePage() {
             />
           </div>
 
-          <div className="overflow-hidden whitespace-nowrap mt-2 text-white/70 tracking-widest text-xs md:text-sm uppercase w-130">
+          <div className="overflow-hidden whitespace-nowrap mt-2 text-white/70 tracking-widest text-xs md:text-sm uppercase w-full md:w-130">
             <div className="animate-marquee">
               <span className="pr-4">
                 {"以技為始，續寫未來 • TECH TO BE CONTINUED • ".repeat(4)}
@@ -96,9 +99,9 @@ export default function IdleHomePage() {
           </h2>
         </div>
 
-        <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between pb-8 gap-6">
+        <div className="flex flex-col lg:flex-row items-start lg:items-end justify-between md:pb-8 gap-6">
           
-          <div className="flex items-center gap-4 md:gap-8">
+          <div className="flex items-center gap-3 md:gap-8">
             <div>
               <div className="flex items-baseline gap-2">
                 <span className="text-4xl md:text-5xl font-black text-brand tracking-tight">{stats.totalProjects}</span>
@@ -122,7 +125,13 @@ export default function IdleHomePage() {
             </div>
           </div>
 
-          <div className="flex gap-6">
+          {/* 手機：直接提供按鈕 (在手機上掃 QR Code 沒有意義) */}
+          <div className="flex md:hidden gap-3 w-full">
+            <button onClick={() => navigate('/vote')} className="flex-1 bg-brand text-black font-bold py-3 rounded-lg tracking-widest">前往投票</button>
+            <button onClick={() => navigate('/messages/submit')} className="flex-1 border border-brand text-brand font-bold py-3 rounded-lg tracking-widest">我要留言</button>
+          </div>
+
+          <div className="hidden md:flex gap-6">
             <div className="flex flex-col items-center">
               <div className="bg-white p-2.5 rounded-lg shadow-lg min-w-[75px] min-h-[75px] flex items-center justify-center">
                 {/* 確保 currentUrl 已經有值才渲染 QR Code */}
@@ -153,7 +162,7 @@ export default function IdleHomePage() {
       </div>
 
       {/* ==================== 右側：即時留言牆 (最新在下方，前三則亮綠邊框與閃爍) ==================== */}
-      <div className="hidden lg:flex w-[420px] bg-[#0d0d0d]/90 border border-white/10 rounded-2xl p-6 flex-col h-full shadow-2xl backdrop-blur-md z-10">
+      <div className="flex md:hidden lg:flex w-full lg:w-[420px] h-[70dvh] lg:h-full bg-[#0d0d0d]/90 border border-white/10 rounded-2xl p-4 lg:p-6 flex-col shadow-2xl backdrop-blur-md z-10">
         
         <div className="flex items-center justify-between mb-4 pb-4 border-b border-white/10">
           <h3 className="text-brand font-bold tracking-widest flex items-center gap-2">

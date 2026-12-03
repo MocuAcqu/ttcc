@@ -8,6 +8,7 @@ import AdminMenu from '@/components/AdminMenu';
 import { useTransition } from '@/context/TransitionContext';
 import { projectsData } from '@/data/projects'; 
 import Image from 'next/image';
+import { isMobileViewport } from '@/lib/viewport';
 
 export default function PromoPage() {
   const router = useRouter();
@@ -19,6 +20,9 @@ export default function PromoPage() {
     if (typeof window !== 'undefined') {
       setCurrentUrl(window.location.origin);
     }
+
+    // 手機瀏覽時不自動換組、不自動跳頁，讓觀眾可以慢慢閱讀
+    if (isMobileViewport()) return;
 
     const autoSlide = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % projectsData.length);
@@ -48,16 +52,16 @@ export default function PromoPage() {
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-black text-white relative select-none flex flex-col justify-between p-8">
+    <div className="min-h-dvh md:h-screen w-screen overflow-x-hidden md:overflow-hidden bg-black text-white relative select-none flex flex-col justify-between p-4 md:p-8">
       
       <Background direction="diagonal" />
 
-      <header className="flex items-center justify-between z-30 border-b border-white/10 relative" >
+      <header className="flex items-center justify-between z-30 border-b border-white/10 relative pb-3 md:pb-0" >
         <AdminMenu />
 
-        <div className="flex items-center gap-3" style={{ marginLeft: '6rem', marginTop: '0.5rem'  }}>
+        <div className="flex items-center gap-3 ml-12 md:ml-24 mt-2">
           <span className="w-3 h-3 rounded-full bg-brand animate-ping"></span>
-          <h1 className="text-2xl md:text-3xl font-light tracking-[0.2em]">
+          <h1 className="text-lg md:text-3xl font-light tracking-[0.15em] md:tracking-[0.2em]">
             <span className="text-brand font-bold mr-2">PROJECT</span> PROMOTION
           </h1>
         </div>
@@ -65,10 +69,10 @@ export default function PromoPage() {
       </header>
 
       {/* ==================== 中間：主卡片輪播區 ==================== */}
-      <div className="flex-1 flex items-center justify-between px-12 relative my-4">
-        <button onClick={handlePrev} className="z-20 text-white/50 hover:text-brand transition-colors text-6xl font-light p-4 focus:outline-none">&#10094;</button>
+      <div className="flex-1 flex items-center justify-between md:px-12 relative my-4">
+        <button onClick={handlePrev} className="hidden md:block z-20 text-white/50 hover:text-brand transition-colors text-6xl font-light p-4 focus:outline-none">&#10094;</button>
 
-        <div className="w-[85%] max-w-[1500px] h-[65vh] bg-[#111]/90 border border-white/20 rounded-2xl p-8 flex flex-col md:flex-row gap-8 shadow-2xl backdrop-blur-md relative z-10 overflow-hidden">
+        <div className="w-full md:w-[85%] max-w-[1500px] md:h-[65vh] bg-[#111]/90 border border-white/20 rounded-2xl p-4 md:p-8 flex flex-col md:flex-row gap-5 md:gap-8 shadow-2xl backdrop-blur-md relative z-10 overflow-hidden">
           
           {/* 左側圖片區 */}
           {/* 依組照原始比例 4696 x 3131 (約 3:2) 顯示：寬度佔卡片 62%，高度依比例自動計算 */}
@@ -86,9 +90,9 @@ export default function PromoPage() {
              )}
           </div>
 
-          <div className="w-full md:flex-1 md:min-w-0 flex flex-col justify-start h-full overflow-y-auto pr-4 custom-scrollbar">
-            <h2 className="text-3xl md:text-3xl font-bold text-brand mb-6">{currentProject.title}</h2>
-            <p className="font-semibold text-white/60 mb-6 tracking-widest">{currentProject.num}</p>
+          <div className="w-full md:flex-1 md:min-w-0 flex flex-col justify-start md:h-full md:overflow-y-auto md:pr-4 custom-scrollbar">
+            <h2 className="text-xl md:text-3xl font-bold text-brand mb-3 md:mb-6">{currentProject.title}</h2>
+            <p className="font-semibold text-white/60 mb-3 md:mb-6 tracking-widest">{currentProject.num}</p>
 
             <div className="border-b border-white/10 pb-4 mb-6 text-xs text-white/50 tracking-widest shrink-0">
               <p className="mb-1">團隊成員：{currentProject.members}</p>
@@ -116,7 +120,7 @@ export default function PromoPage() {
 
         </div>
 
-        <button onClick={handleNext} className="z-20 text-white/50 hover:text-brand transition-colors text-6xl font-light p-4 focus:outline-none">&#10095;</button>
+        <button onClick={handleNext} className="hidden md:block z-20 text-white/50 hover:text-brand transition-colors text-6xl font-light p-4 focus:outline-none">&#10095;</button>
       </div>
 
       {/* ==================== 下方：分頁圓點與 QR Code 宣傳區 ==================== */}
@@ -124,6 +128,8 @@ export default function PromoPage() {
         
         {/* 分頁圓點指示器 (模擬截圖中的一排小圓點，當前組別變綠燈) */}
         <div className="flex items-center gap-2">
+          {/* 手機：左右切換按鈕放在圓點兩側 */}
+          <button onClick={handlePrev} className="md:hidden text-white/60 active:text-brand text-2xl px-3" aria-label="上一組">&#10094;</button>
           {projectsData.map((_, idx) => (
             <button
               key={idx}
@@ -135,11 +141,12 @@ export default function PromoPage() {
               }`}
             />
           ))}
+          <button onClick={handleNext} className="md:hidden text-white/60 active:text-brand text-2xl px-3" aria-label="下一組">&#10095;</button>
         </div>
 
         {/* 左下角 QR Code 與投票引導文字 */}
-        <div className="w-full flex items-center justify-between px-6 pt-2 border-t border-white/10">
-          <div className="flex items-center gap-4">
+        <div className="w-full flex flex-col md:flex-row items-center justify-between gap-4 md:gap-0 md:px-6 pt-4 md:pt-2 border-t border-white/10">
+          <div className="hidden md:flex items-center gap-4">
             <div className="bg-white p-2 rounded-lg shadow-lg">
                {currentUrl ? (
                   <QRCodeSVG value={`${currentUrl}/vote`} size={75} level="M" />
@@ -153,10 +160,15 @@ export default function PromoPage() {
             </div>
           </div>
 
-          <div className="text-right">
+          <div className="text-center md:text-right">
             <p className="text-lg font-bold text-white tracking-wide">投下你神聖的一票吧 ~</p>
             <p className="text-md text-white/60">來看看誰是你心目中的 <span className="text-brand font-bold">「最佳人氣王」</span></p>
           </div>
+
+          {/* 手機：直接提供投票按鈕 */}
+          <button onClick={() => navigate('/vote')} className="md:hidden w-full bg-brand text-black font-bold py-3 rounded-lg tracking-widest">
+            前往投票
+          </button>
         </div>
 
       </div>

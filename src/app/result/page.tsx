@@ -101,35 +101,35 @@ export default function ResultPage() {
     <div className="min-h-screen bg-black text-white relative select-none flex flex-col pt-8 overflow-hidden">
       
       {/* 頂部 Header */}
-      <header className="px-12 flex items-center justify-between z-30 relative">
+      <header className="px-4 md:px-12 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 md:gap-0 z-30 relative">
         <AdminMenu />
 
-        <div className="flex items-center gap-3" style={{ marginLeft: '3rem', marginTop: '0.5rem'  }}>
+        <div className="flex items-center gap-3 ml-12 mt-2">
           <span className="w-3 h-3 rounded-full bg-brand animate-ping"></span>
-          <h1 className="text-2xl md:text-3xl font-light tracking-[0.2em]">
+          <h1 className="text-lg md:text-3xl font-light tracking-[0.15em] md:tracking-[0.2em]">
             <span className="text-brand font-bold mr-2">VOTE</span> VOTE
           </h1>          
           <button 
             onClick={() => setShowSettingsModal(true)}
-            className="bg-white/10 hover:bg-brand hover:text-black text-xs px-3 py-1.5 rounded transition-colors cursor-pointer border border-white/20"
+            className="bg-white/10 hover:bg-brand hover:text-black text-xs px-2 md:px-3 py-1.5 rounded transition-colors cursor-pointer border border-white/20 whitespace-nowrap"
           >
             設定本獎項得主
           </button>
         </div>
 
         {/* 獎項切換按鈕群 */}
-        <div className="flex gap-2 bg-[#151515] p-1.5 rounded-lg border border-white/10">
-          <button onClick={() => { setActiveAward('popular'); setWinnerSlideIndex(0); }} className={`px-4 py-1.5 text-xs font-bold rounded transition-all cursor-pointer ${activeAward === 'popular' ? 'bg-brand text-black shadow' : 'text-white/60 hover:text-white'}`}>最佳人氣獎</button>
-          <button onClick={() => { setActiveAward('innovation'); setWinnerSlideIndex(0); }} className={`px-4 py-1.5 text-xs font-bold rounded transition-all cursor-pointer ${activeAward === 'innovation' ? 'bg-[#FFD700] text-black shadow' : 'text-white/60 hover:text-white'}`}>最佳創新獎</button>
-          <button onClick={() => { setActiveAward('impact'); setWinnerSlideIndex(0); }} className={`px-4 py-1.5 text-xs font-bold rounded transition-all cursor-pointer ${activeAward === 'impact' ? 'bg-[#4DEEEA] text-black shadow' : 'text-white/60 hover:text-white'}`}>社會影響力獎</button>
+        <div className="flex gap-1 md:gap-2 bg-[#151515] p-1.5 rounded-lg border border-white/10 w-full md:w-auto">
+          <button onClick={() => { setActiveAward('popular'); setWinnerSlideIndex(0); }} className={`flex-1 md:flex-none px-1 md:px-4 py-1.5 text-xs font-bold rounded transition-all cursor-pointer whitespace-nowrap ${activeAward === 'popular' ? 'bg-brand text-black shadow' : 'text-white/60 hover:text-white'}`}>最佳人氣獎</button>
+          <button onClick={() => { setActiveAward('innovation'); setWinnerSlideIndex(0); }} className={`flex-1 md:flex-none px-1 md:px-4 py-1.5 text-xs font-bold rounded transition-all cursor-pointer whitespace-nowrap ${activeAward === 'innovation' ? 'bg-[#FFD700] text-black shadow' : 'text-white/60 hover:text-white'}`}>最佳創新獎</button>
+          <button onClick={() => { setActiveAward('impact'); setWinnerSlideIndex(0); }} className={`flex-1 md:flex-none px-1 md:px-4 py-1.5 text-xs font-bold rounded transition-all cursor-pointer whitespace-nowrap ${activeAward === 'impact' ? 'bg-[#4DEEEA] text-black shadow' : 'text-white/60 hover:text-white'}`}>社會影響力獎</button>
         </div>
       </header>
 
       {/* ================= 狀態 1：長條圖統計 ================= */}
       {viewState === 'chart' && (
-        <div className="flex-1 flex flex-col items-center justify-center w-full max-w-5xl mx-auto mt-2 animate-fadeIn px-6">
+        <div className="flex-1 flex flex-col items-center justify-center w-full max-w-5xl mx-auto mt-6 md:mt-2 mb-6 md:mb-0 animate-fadeIn px-4 md:px-6">
           <div className="text-center mb-4">
-            <h3 className={`text-xl font-bold tracking-widest ${awardConfig[activeAward].color}`}>
+            <h3 className={`text-lg md:text-xl font-bold tracking-widest ${awardConfig[activeAward].color}`}>
               【 {awardConfig[activeAward].title} 】得票統計
             </h3>
           </div>
@@ -139,7 +139,7 @@ export default function ResultPage() {
               const percentage = maxVotes === 0 ? 0 : (item.count / maxVotes) * 100;
               return (
                 <div key={item.id} className="flex items-center w-full">
-                  <div className="w-24 text-right pr-4 text-white/80 text-xs font-medium">{item.num}</div>
+                  <div className="w-16 md:w-24 shrink-0 text-right pr-2 md:pr-4 text-white/80 text-xs font-medium">{item.num}</div>
                   <div className="flex-1 h-3.5 bg-white/5 rounded-r overflow-hidden relative flex items-center">
                     <div 
                       className={`h-full transition-all duration-1000 ease-out ${activeAward === 'popular' ? 'bg-brand' : activeAward === 'innovation' ? 'bg-[#FFD700]' : 'bg-[#4DEEEA]'}`}
@@ -155,7 +155,7 @@ export default function ResultPage() {
           <div className="mt-8 text-center">
             <button 
               onClick={() => { setViewState('winner'); setWinnerSlideIndex(0); }}
-              className="bg-brand text-black font-bold px-10 py-2.5 text-base hover:bg-[#a6d840] transition-colors shadow-lg rounded cursor-pointer"
+              className="bg-brand text-black font-bold px-6 md:px-10 py-2.5 text-sm md:text-base hover:bg-[#a6d840] transition-colors shadow-lg rounded cursor-pointer"
             >
               進入 {awardConfig[activeAward].title} 結算頒獎畫面
             </button>
@@ -167,29 +167,29 @@ export default function ResultPage() {
       {viewState === 'winner' && activeWinnerProject && (
         <div className="flex-1 flex flex-col items-center justify-center relative animate-fadeIn">
           
-          <div className="relative flex items-center justify-center w-[400px] h-[450px] md:w-[500px] md:h-[550px] animate-[scale-up-fade_1.5s_ease-out_forwards]">
+          <div className="relative flex items-center justify-center w-[90vw] h-[101vw] max-w-[400px] max-h-[450px] md:w-[500px] md:h-[550px] md:max-w-none md:max-h-none animate-[scale-up-fade_1.5s_ease-out_forwards]">
             
             <div className="absolute inset-0 flex items-center justify-center opacity-90 drop-shadow-[0_0_15px_rgba(212,175,55,0.3)] pointer-events-none z-0">
               <Image src="/wreath.png" alt="Laurel Wreath" fill className="object-contain" priority />
             </div>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center z-10 w-full pointer-events-none px-6">
-              <h1 className="text-3xl md:text-[32px] font-bold tracking-[0.15em] bg-gradient-to-b from-[#FFF2CD] via-[#D4AF37] to-[#AA771C] bg-clip-text text-transparent drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] -mt-16">
+              <h1 className="text-2xl md:text-[32px] font-bold tracking-[0.15em] bg-gradient-to-b from-[#FFF2CD] via-[#D4AF37] to-[#AA771C] bg-clip-text text-transparent drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] -mt-16">
                 {awardConfig[activeAward].title}
               </h1>
               
-              <p className="text-[#D4AF37] text-xs md:text-sm tracking-[0.4em] mb-0 uppercase opacity-90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] mt-2">
+              <p className="text-[#D4AF37] text-[10px] md:text-sm tracking-[0.25em] md:tracking-[0.4em] mb-0 uppercase opacity-90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] mt-2">
                 {awardConfig[activeAward].subtitle} {currentWinningProjects.length > 1 && `(${winnerSlideIndex + 1}/${currentWinningProjects.length})`}
               </p>
               
-              <h2 className={`text-md md:text-md font-bold ${awardConfig[activeAward].color} tracking-widest drop-shadow-[0_0_15px_rgba(0,0,0,0.8)] mt-10 md:mt-5 text-center leading-snug w-72`}>
+              <h2 className={`text-md md:text-md font-bold ${awardConfig[activeAward].color} tracking-widest drop-shadow-[0_0_15px_rgba(0,0,0,0.8)] mt-6 md:mt-5 text-center leading-snug w-52 md:w-72`}>
                 {activeWinnerProject.num} {activeWinnerProject.title}
               </h2>
             </div>
           </div>
 
           <div className="text-center z-10 mt-2 animate-[fade-in-up_2s_ease-out_forwards] opacity-0 max-w-2xl px-6">
-            <p className="text-base md:text-lg text-white/90 tracking-[0.2em] mb-2">
+            <p className="text-sm md:text-lg text-white/90 tracking-[0.1em] md:tracking-[0.2em] mb-2">
               成員：{activeWinnerProject.members}
             </p>
             <p className="text-sm md:text-base text-white/60 tracking-widest">
@@ -217,7 +217,7 @@ export default function ResultPage() {
 
           <button 
             onClick={() => setViewState('chart')}
-            className="absolute top-8 right-12 text-white/20 hover:text-white/60 text-xs border border-white/10 px-3 py-1 rounded transition-colors z-50 cursor-pointer"
+            className="absolute top-2 right-4 md:top-8 md:right-12 text-white/20 hover:text-white/60 text-xs border border-white/10 px-3 py-1 rounded transition-colors z-50 cursor-pointer"
           >
             返回圖表
           </button>
@@ -233,7 +233,7 @@ export default function ResultPage() {
         />
       )}
 
-      <footer className="z-20 border-t border-white/10 pt-4 pb-4 overflow-hidden whitespace-nowrap text-white/50 tracking-[0.3em] text-sm uppercase">
+      <footer className="z-20 border-t border-white/10 pt-3 pb-3 md:pt-4 md:pb-4 overflow-hidden whitespace-nowrap text-white/50 tracking-[0.3em] text-xs md:text-sm uppercase">
         <div className="animate-marquee w-max">
           <span className="pr-4">{"以技為始，續寫未來 • TECH TO BE CONTINUED • ".repeat(8)}</span>
           <span className="pr-4">{"以技為始，續寫未來 • TECH TO BE CONTINUED • ".repeat(8)}</span>

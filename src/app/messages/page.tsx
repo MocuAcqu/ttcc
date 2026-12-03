@@ -6,6 +6,7 @@ import Background from '@/components/Background';
 import { useRouter } from 'next/navigation';
 import AdminMenu from '@/components/AdminMenu';
 import { useTransition } from '@/context/TransitionContext';
+import { isMobileViewport } from '@/lib/viewport';
 
 interface ActiveMessage {
   uniqueKey: number;
@@ -42,7 +43,8 @@ export default function LiveMessageWallPage() {
           const formatted = json.data.map((m: any) => ({
             id: m._id,
             text: m.text,
-            time: new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            // 固定以台灣時區與語系顯示，不受觀眾裝置的時區或語言設定影響
+            time: new Date(m.createdAt).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Taipei' }),
           }));
           setDbMessages(formatted);
         }
@@ -86,6 +88,8 @@ export default function LiveMessageWallPage() {
     }, 1500); 
 
     const redirectTimer = setTimeout(() => {
+      // 手機瀏覽時不自動跳頁
+      if (isMobileViewport()) return;
       const autoRotateSetting = localStorage.getItem('auto_rotate');
       if (autoRotateSetting !== 'false') {
         navigate('/promo');
@@ -113,7 +117,7 @@ export default function LiveMessageWallPage() {
     return (
       <div
         key={msg.uniqueKey}
-        className={`absolute right-0 p-5 rounded-2xl border backdrop-blur-md shadow-2xl transition-all duration-300 w-80 bg-[#151515]/95 hover:scale-105 cursor-pointer animate-float-rtl group/card ${
+        className={`absolute right-0 rounded-2xl border backdrop-blur-md shadow-2xl transition-all duration-300 w-60 md:w-80 p-4 md:p-5 bg-[#151515]/95 hover:scale-105 cursor-pointer animate-float-rtl group/card ${
           isLatest
             ? 'border-brand shadow-[0_0_20px_rgba(185,234,78,0.3)]'
             : 'border-white/15'
@@ -127,7 +131,7 @@ export default function LiveMessageWallPage() {
         onMouseLeave={(e) => (e.currentTarget.style.animationPlayState = 'running')}
       >
         <div className="flex items-start justify-between gap-4 mb-2">
-          <p className="text-white text-base font-medium leading-relaxed break-words overflow-hidden">{msg.text}</p>
+          <p className="text-white text-sm md:text-base font-medium leading-relaxed break-words overflow-hidden">{msg.text}</p>
           <span
             className={`w-2.5 h-2.5 rounded-full mt-1.5 flex-shrink-0 ${
               isLatest ? 'bg-brand animate-pulse shadow-[0_0_8px_#b9ea4e]' : 'bg-white/40'
@@ -140,7 +144,7 @@ export default function LiveMessageWallPage() {
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-black text-white relative select-none flex flex-col justify-between p-8">
+    <div className="h-dvh md:h-screen w-screen overflow-hidden bg-black text-white relative select-none flex flex-col justify-between p-4 md:p-8">
       
       <Background direction="right-to-left" />
 
@@ -148,14 +152,19 @@ export default function LiveMessageWallPage() {
         
         <AdminMenu />
 
-        <div className="flex items-center gap-3" style={{ marginLeft: '6rem' }}>
+        <div className="flex items-center gap-3 ml-12 md:ml-24 mt-1 md:mt-0">
           <span className="w-3 h-3 rounded-full bg-brand animate-ping"></span>
-          <h1 className="text-2xl md:text-3xl font-light tracking-[0.2em]">
+          <h1 className="text-lg md:text-3xl font-light tracking-[0.15em] md:tracking-[0.2em]">
             <span className="text-brand font-bold mr-2">LIVE</span> MESSAGE
           </h1>
         </div>
 
-        <div className="flex items-center gap-4">
+        {/* 手機：直接提供留言按鈕 */}
+        <button onClick={() => navigate('/messages/submit')} className="md:hidden bg-brand text-black text-sm font-bold px-4 py-2 rounded-lg">
+          我要留言
+        </button>
+
+        <div className="hidden md:flex items-center gap-4">
           <div className="text-right">
             <span className="text-xs text-brand tracking-widest block font-bold">即時留言</span>
             <span className="text-[10px] text-white/50">掃碼發布</span>
@@ -188,7 +197,7 @@ export default function LiveMessageWallPage() {
 
       </div>
 
-      <footer className="z-20 border-t border-white/10 pt-4 pb-4 overflow-hidden whitespace-nowrap text-white/50 tracking-[0.3em] text-sm uppercase">
+      <footer className="z-20 border-t border-white/10 pt-3 pb-1 md:pt-4 md:pb-4 overflow-hidden whitespace-nowrap text-white/50 tracking-[0.3em] text-xs md:text-sm uppercase">
         <div className="animate-marquee w-max">
           <span className="pr-4">
             {"以技為始，續寫未來 • TECH TO BE CONTINUED • ".repeat(8)}
