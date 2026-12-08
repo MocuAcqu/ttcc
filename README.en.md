@@ -64,6 +64,7 @@ Messages sent from visitors' phones (up to 60 characters) drift across the big s
 - Each award must go to a **different project**
 - GPS permission is required, and voters must be **within 100 meters of the venue**
 - Phone numbers are checked so each person votes **only once**
+- Voting is only possible **during the open sessions**: Sat 12/12 14:30–17:00 and Sun 12/13 09:00–12:30. Staff can also open or close voting by hand at any time
 - Every voter is automatically entered into the prize draw
 
 </td>
@@ -89,13 +90,15 @@ Vote counts are shown for each award, and one click opens the award ceremony scr
 
 ### 🎁 Prize Draw
 
-Draws random winners from everyone who voted, with a 3D particle sphere animation and confetti. Prize names and the number of winners per prize are adjustable. Past winners are excluded automatically, and the middle digits of winners' phone numbers are hidden.
+Draws random winners from everyone who voted, with a 3D particle sphere animation and confetti. Prize names and the number of winners per prize are adjustable. Winners are picked on the server with a secure random number and saved to the database right away, so nobody can win twice and nothing is lost if the page is refreshed or another computer is used. The winner list can be exported as a CSV that opens in Excel (with full phone numbers for contacting winners). Drawing, viewing and exporting all require the admin password, and phone numbers are partly hidden on screen.
+
+This year's prizes are sponsored by **存在音樂, 聲島咖啡, Miss GAME 密室逃脫, 新天鵝堡 and 瑪莉珍披薩**.
 
 ![Prize draw](docs/screenshots/lottery.png)
 
 ### ⚙️ Unattended Mode
 
-The big screen cycles automatically through Home → Message Wall → Project Showcase → Home. Staff can jump to any page or turn off the rotation from the admin menu in the top-left corner.
+The big screen cycles automatically through Home → Message Wall → Project Showcase → Home. From the admin menu in the top-left corner, staff can jump to any page, turn off the rotation, or open and close voting by hand under "投票開放設定" (Voting settings, admin password required).
 
 ---
 
@@ -161,7 +164,9 @@ src/
 │       ├── vote/             # POST a vote
 │       ├── messages/         # GET messages / POST a message
 │       ├── stats/            # GET statistics and award results
-│       └── lottery/          # GET the draw list (all voters)
+│       ├── vote-status/      # GET voting status / PUT open or close by hand (password)
+│       ├── winners/          # Winners: draw, list, CSV export, reset (password)
+│       └── lottery/          # GET prize draw head counts
 ├── components/               # Shared components (background, countdown, admin menu)
 ├── context/                  # Page transition effect
 ├── data/projects.ts          # Data for the 14 projects
@@ -186,11 +191,14 @@ public/projects/              # Team photos
    npm install
    ```
 
-2. Create `.env.local` in the project root with your database connection string:
+2. Create `.env.local` in the project root with your database connection string and an admin password:
 
    ```env
    MONGODB_URI=mongodb+srv://<user>:<password>@<cluster-host>/<database>
+   ADMIN_PASSWORD=<your-admin-password>
    ```
+
+   `ADMIN_PASSWORD` is needed to open or close voting by hand. Without it, voting only follows the scheduled sessions.
 
 3. Start the development server and open <http://localhost:3000>:
 
@@ -201,7 +209,7 @@ public/projects/              # Team photos
 ### Deploy to Vercel
 
 1. Push the project to GitHub and import it on [Vercel](https://vercel.com/new).
-2. Add `MONGODB_URI` under **Environment Variables** in the Vercel project settings.
+2. Add `MONGODB_URI` and `ADMIN_PASSWORD` under **Environment Variables** in the Vercel project settings.
 3. Vercel gives you the live URL once the deployment finishes.
 
 ### Customization Guide for Future Exhibitions
@@ -210,7 +218,8 @@ public/projects/              # Team photos
 |---|---|
 | Project titles, members, descriptions and photo paths | [`src/data/projects.ts`](src/data/projects.ts) |
 | Team photos (3:2 JPG, 2000px wide recommended) | [`public/projects/`](public/projects/) |
-| Voting deadline (countdown) | `TARGET_DATE` in [`src/components/Countdown.tsx`](src/components/Countdown.tsx) |
+| Voting sessions (the countdown follows them) | `VOTE_WINDOWS` in [`src/lib/voteSchedule.ts`](src/lib/voteSchedule.ts) |
+| Prize draw prizes, sponsors and numbers of winners | `DEFAULT_PRIZES` in [`src/app/lottery/page.tsx`](src/app/lottery/page.tsx) (change the version in `STORAGE_KEY` after editing) |
 | Venue GPS coordinates and voting radius | `TARGET_LAT`, `TARGET_LNG` and `ALLOWED_RADIUS` in [`src/app/vote/page.tsx`](src/app/vote/page.tsx) |
 | Total number of projects (home statistics) | `totalProjects` in [`src/app/api/stats/route.ts`](src/app/api/stats/route.ts) |
 | Site title and description | `metadata` in [`src/app/layout.tsx`](src/app/layout.tsx) |

@@ -63,6 +63,7 @@
 - 三個獎項必須投給**不同的組別**
 - 需授權 GPS 定位，並位於**展場 100 公尺內**才能投票
 - 以手機號碼驗證，**一人限投一票**
+- 只在**開放時段**內可以投票：12/12（六）14:30–17:00、12/13（日）09:00–12:30。工作人員也能隨時手動開啟或關閉
 - 完成投票即自動獲得抽獎資格
 
 </td>
@@ -88,13 +89,15 @@
 
 ### 現場抽獎
 
-從所有完成投票的觀眾中隨機抽出得獎者，搭配 3D 粒子球動畫與彩帶特效。可自訂各獎項名稱與名額，自動排除已中獎者，並遮蔽得獎者手機號碼中段。
+從所有完成投票的觀眾中隨機抽出得獎者，搭配 3D 粒子球動畫與彩帶特效。得獎者由伺服器以安全亂數抽出，並立即寫入資料庫，同一人不會重複中獎，重新整理或換電腦都不會遺失紀錄。中獎名單可一鍵匯出成 Excel 可開啟的 CSV（含完整電話，方便聯絡領獎）。抽獎、查看與匯出名單都需要管理員密碼，畫面上的手機號碼會遮蔽中段。
+
+本屆抽獎獎品由**存在音樂、聲島咖啡、Miss GAME 密室逃脫、新天鵝堡、瑪莉珍披薩**贊助。
 
 ![現場抽獎](docs/screenshots/lottery.png)
 
 ### 展場無人值守模式
 
-大螢幕會依「主頁 → 留言牆 → 專題宣傳 → 主頁」自動輪流切換。工作人員可以從左上角的管理員選單切換頁面，或關閉自動輪播。
+大螢幕會依「主頁 → 留言牆 → 專題宣傳 → 主頁」自動輪流切換。工作人員可以從左上角的管理員選單切換頁面、關閉自動輪播，或在「投票開放設定」中手動開關投票（需輸入管理員密碼）。
 
 ---
 
@@ -158,7 +161,9 @@ src/
 │       ├── vote/             # POST 送出投票
 │       ├── messages/         # GET 取得留言 / POST 送出留言
 │       ├── stats/            # GET 統計數據與得獎結算
-│       └── lottery/          # GET 抽獎名單（已投票者）
+│       ├── vote-status/      # GET 投票開放狀態 / PUT 手動開關（需密碼）
+│       ├── winners/          # 中獎紀錄：抽獎、查詢、匯出 CSV、重置（需密碼）
+│       └── lottery/          # GET 抽獎人數統計
 ├── components/               # 共用元件（背景、倒數、管理員選單）
 ├── context/                  # 頁面轉場效果
 ├── data/projects.ts          # 14 組專題資料
@@ -183,11 +188,14 @@ public/projects/              # 各組組照
    npm install
    ```
 
-2. 在專案根目錄建立 `.env.local`，填入資料庫連線字串：
+2. 在專案根目錄建立 `.env.local`，填入資料庫連線字串與管理員密碼：
 
    ```env
    MONGODB_URI=mongodb+srv://<帳號>:<密碼>@<叢集位址>/<資料庫名稱>
+   ADMIN_PASSWORD=<自訂的管理員密碼>
    ```
+
+   `ADMIN_PASSWORD` 用於「投票開放設定」手動開關投票；未設定時無法手動切換，投票只會依開放時段自動開關。
 
 3. 啟動開發伺服器，打開 <http://localhost:3000>：
 
@@ -198,7 +206,7 @@ public/projects/              # 各組組照
 ### 部署到 Vercel
 
 1. 將專案推送到 GitHub，並在 [Vercel](https://vercel.com/new) 匯入。
-2. 在 Vercel 專案設定的 **Environment Variables** 加入 `MONGODB_URI`。
+2. 在 Vercel 專案設定的 **Environment Variables** 加入 `MONGODB_URI` 與 `ADMIN_PASSWORD`。
 3. 部署完成後，Vercel 會提供正式網址。
 
 ### 給下一屆的修改指南
@@ -207,7 +215,8 @@ public/projects/              # 各組組照
 |---|---|
 | 各組題目、成員、介紹文字、組照路徑 | [`src/data/projects.ts`](src/data/projects.ts) |
 | 組照圖片（建議 3:2、寬 2000px 的 JPG） | [`public/projects/`](public/projects/) |
-| 投票截止時間（倒數計時） | [`src/components/Countdown.tsx`](src/components/Countdown.tsx) 的 `TARGET_DATE` |
+| 投票開放時段（倒數計時也會跟著變） | [`src/lib/voteSchedule.ts`](src/lib/voteSchedule.ts) 的 `VOTE_WINDOWS` |
+| 抽獎獎品、贊助商與名額 | [`src/app/lottery/page.tsx`](src/app/lottery/page.tsx) 的 `DEFAULT_PRIZES`（修改後請一併更換 `STORAGE_KEY` 的版本號） |
 | 展場 GPS 座標與允許投票範圍 | [`src/app/vote/page.tsx`](src/app/vote/page.tsx) 的 `TARGET_LAT`、`TARGET_LNG`、`ALLOWED_RADIUS` |
 | 專題總數（主頁統計） | [`src/app/api/stats/route.ts`](src/app/api/stats/route.ts) 的 `totalProjects` |
 | 網站標題與描述 | [`src/app/layout.tsx`](src/app/layout.tsx) 的 `metadata` |

@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Countdown from '@/components/Countdown';
+import { VOTE_WINDOWS, type VoteStatus } from '@/lib/voteSchedule';
 import Image from 'next/image';
 import { projectsData } from '@/data/projects';
 
@@ -22,6 +23,37 @@ export default function VotePage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  // 投票開放狀態 (由伺服器判斷時段與管理員手動開關)
+  const [voteStatus, setVoteStatus] = useState<VoteStatus | null>(null);
+
+  const fetchVoteStatus = useCallback(async () => {
+    try {
+      const res = await fetch('/api/vote-status', { cache: 'no-store' });
+      const json = await res.json();
+      if (json.success) setVoteStatus(json.data);
+    } catch (err) {
+      console.error('讀取投票狀態失敗', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchVoteStatus();
+    // 每 30 秒重新確認一次，時段開始或管理員切換時畫面會自動更新
+    const timer = setInterval(fetchVoteStatus, 30000);
+    return () => clearInterval(timer);
+  }, [fetchVoteStatus]);
+
+  // 依狀態決定倒數內容：開放中倒數到本時段結束；未開放倒數到下一個時段開始
+  const renderCountdown = () => {
+    if (voteStatus?.windowEnd) {
+      return <Countdown target={voteStatus.windowEnd} label="本時段投票截止倒數" onComplete={fetchVoteStatus} />;
+    }
+    if (voteStatus?.nextStart) {
+      return <Countdown target={voteStatus.nextStart} label="距離投票開放" onComplete={fetchVoteStatus} />;
+    }
+    return null;
+  };
 
   const TARGET_LAT = 25.026876; 
   const TARGET_LNG = 121.529400; 
@@ -130,6 +162,31 @@ export default function VotePage() {
     }
   };
 
+  // 0. 非開放時段 (或管理員手動關閉)：顯示開放時間，不進入投票流程
+  if (voteStatus && !voteStatus.isOpen && !submitted) {
+    return (
+      <div className="min-h-dvh bg-black text-white flex flex-col items-center justify-center px-6 text-center max-w-md mx-auto select-none">
+        <div className="w-16 h-16 bg-brand/15 border border-brand text-brand rounded-full flex items-center justify-center text-3xl mb-6">
+          ⏰
+        </div>
+        <h1 className="text-2xl font-bold tracking-widest mb-6">{voteStatus.message}</h1>
+
+        <div className="bg-white/5 border border-white/10 p-4 rounded-xl mb-8 w-full">
+          <p className="text-brand text-sm font-bold tracking-widest mb-3">【投票開放時間】</p>
+          {VOTE_WINDOWS.map((w) => (
+            <p key={w.start} className="text-white/85 text-base font-mono tracking-wider leading-loose">{w.label}</p>
+          ))}
+        </div>
+
+        {renderCountdown()}
+
+        <p className="text-white/50 text-xs mt-8 leading-relaxed">
+          開放時間到了頁面會自動更新，也可以稍後重新整理。
+        </p>
+      </div>
+    );
+  }
+
   // 1. 若拒絕授權或超出範圍，顯示專屬拒絕頁面 (動態顯示失敗原因與目前距離)
   if (locationStatus === 'denied' || locationStatus === 'out_of_range') {
     return (
@@ -167,7 +224,7 @@ export default function VotePage() {
         <h1 className="text-3xl font-bold tracking-widest mb-4">投票成功</h1>
         <p className="text-white/70 mb-8 leading-relaxed">感謝您的參與！您已成功完成神聖的一票，並自動獲得抽獎資格，祝您中獎！</p>
         <div className="mt-6">
-          <Countdown />
+          {renderCountdown()}
         </div>
       </div>
     );
@@ -212,6 +269,7 @@ export default function VotePage() {
               <p>2. <strong className="text-red-400">三個獎項必須投給不同的組別</strong>，不可重複支持同一組。</p>
               <p>3. 參與投票者需授權 GPS 定位，並身處展場現場 100 公尺內方可投票。</p>
               <p>4. 完成投票後即可獲得抽獎資格一次，<strong className="text-red-400">一人僅限投票一次</strong>。</p>
+              <p>5. 投票開放時間：<strong className="text-brand">{VOTE_WINDOWS.map((w) => w.label).join('、')}</strong>。</p>
             </div>
             <button
               onClick={handleAcceptRules}
@@ -369,7 +427,7 @@ export default function VotePage() {
       </form>
 
       <div className="mt-12 flex justify-center items-center">
-        <Countdown />
+        {renderCountdown()}
       </div>
 
       <div className="flex justify-center items-center gap-6">

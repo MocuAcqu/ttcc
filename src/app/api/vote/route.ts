@@ -1,10 +1,17 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import Vote from '@/lib/models/Vote';
+import { getCurrentVoteStatus } from '@/lib/voteSettings';
 
 export async function POST(request: Request) {
   try {
     await dbConnect();
+
+    // 以伺服器時間檢查是否在開放時段 (或管理員手動開啟)，避免繞過前端直接送票
+    const status = await getCurrentVoteStatus();
+    if (!status.isOpen) {
+      return NextResponse.json({ success: false, message: `${status.message}，目前無法投票。` }, { status: 403 });
+    }
     const body = await request.json();
     
     const { name, phone, reason, popularVote, innovationVote, impactVote } = body;

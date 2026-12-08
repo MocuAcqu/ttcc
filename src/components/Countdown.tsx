@@ -2,9 +2,16 @@
 
 import React, { useState, useEffect } from 'react';
 
-const TARGET_DATE = new Date('2026-12-13T23:59:59').getTime();
+interface CountdownProps {
+  /** 倒數目標時間 (毫秒時間戳) */
+  target: number;
+  /** 顯示在數字下方的說明文字 */
+  label?: string;
+  /** 倒數歸零時呼叫 (例如重新讀取投票狀態) */
+  onComplete?: () => void;
+}
 
-export default function Countdown() {
+export default function Countdown({ target, label = 'Vote Countdown', onComplete }: CountdownProps) {
   const [timeLeft, setTimeLeft] = useState({
     days: '00',
     hours: '00',
@@ -16,12 +23,13 @@ export default function Countdown() {
   useEffect(() => {
     setMounted(true); 
 
-    const timer = setInterval(() => {
-      const now = new Date().getTime();
-      const distance = TARGET_DATE - now;
+    const tick = () => {
+      const distance = target - Date.now();
 
-      if (distance < 0) {
+      if (distance <= 0) {
+        setTimeLeft({ days: '00', hours: '00', minutes: '00', seconds: '00' });
         clearInterval(timer);
+        onComplete?.();
         return;
       }
 
@@ -31,10 +39,13 @@ export default function Countdown() {
       const seconds = Math.floor((distance % (1000 * 60)) / 1000).toString().padStart(2, '0');
 
       setTimeLeft({ days, hours, minutes, seconds });
-    }, 1000);
+    };
+
+    const timer = setInterval(tick, 1000);
+    tick();
 
     return () => clearInterval(timer);
-  }, []);
+  }, [target, onComplete]);
 
   if (!mounted) {
     return <div className="h-20 w-48 animate-pulse bg-white/5 rounded"></div>;
@@ -78,7 +89,7 @@ export default function Countdown() {
       </div>
       <div className="mt-3">
         <span className="text-white/60 font-serif tracking-[0.3em] uppercase text-sm">
-          Vote Countdown
+          {label}
         </span>
       </div>
     </div>
