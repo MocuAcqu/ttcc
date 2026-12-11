@@ -10,6 +10,8 @@ import { projectsData } from '@/data/projects';
 import Image from 'next/image';
 import { isMobileViewport } from '@/lib/viewport';
 
+const PROMO_INDEX_KEY = 'promo_next_index';
+
 export default function PromoPage() {
   const router = useRouter();
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -24,22 +26,36 @@ export default function PromoPage() {
     // 手機瀏覽時不自動換組、不自動跳頁，讓觀眾可以慢慢閱讀
     if (isMobileViewport()) return;
 
+    // 從上次輪播停下的組別接著播，避免每輪都只播到前幾組
+    try {
+      const saved = Number(localStorage.getItem(PROMO_INDEX_KEY));
+      if (Number.isInteger(saved) && saved >= 0) setCurrentIndex(saved % projectsData.length);
+    } catch {}
+
     const autoSlide = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % projectsData.length);
     }, 5000);
 
+    // 提早 0.5 秒停止換組再跳頁，避免第 30 秒時下一組閃一下就被記成「已播過」而被跳過
     const redirectTimer = setTimeout(() => {
       const autoRotateSetting = localStorage.getItem('auto_rotate');
       if (autoRotateSetting !== 'false') {
+        clearInterval(autoSlide);
         navigate('/');
       }
-    }, 30000); 
+    }, 29500);
 
     return () => {
       clearInterval(autoSlide);
       clearTimeout(redirectTimer);
     };
   }, [navigate]);
+
+  // 記下「下一組」：離開本頁後，下一輪從下一組開始，不重播目前這組
+  useEffect(() => {
+    if (isMobileViewport()) return;
+    try { localStorage.setItem(PROMO_INDEX_KEY, String((currentIndex + 1) % projectsData.length)); } catch {}
+  }, [currentIndex]);
 
   const currentProject = projectsData[currentIndex];
 
